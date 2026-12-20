@@ -149,7 +149,7 @@ tr.th td{padding-top:12px;border-bottom:2px solid var(--t);color:var(--t);font-s
 <div class="wrap">
   <div class="top">
     <h1>⚔️ 보물상자 뽑기<small>시우의 전설 장비를 모아라!</small></h1>
-    <div><button class="iconbtn" id="snd" title="소리">🔊</button></div>
+    <div style="display:flex;gap:6px"><a class="iconbtn" id="home" href="https://thector0-art.github.io/playground/" title="놀이터 메인으로" style="text-decoration:none;font-size:15px;display:flex;align-items:center">🏠 메인</a><button class="iconbtn" id="snd" title="소리">🔊</button></div>
   </div>
   <div class="stats">
     <div class="stat"><b id="sPulls">0</b><span>총 뽑기</span></div>
@@ -359,7 +359,7 @@ function chestCenter(){const r=$('chest').getBoundingClientRect();return [r.left
 async function pull(){
   if(busy)return;
   if(S.sinceQuiz>=QUIZ_EVERY){startQuiz();return}
-  busy=true;ac();$('pull').disabled=true;
+  busy=true;ac();$('pull').disabled=true;$('home').style.visibility='hidden';
   const luck=!!S.luck,idx=roll(luck),it=ITEMS[idx],t=it.t,isNew=!S.owned[idx];
   S.luck=false;S.pulls++;S.sinceQuiz++;S.owned[idx]=(S.owned[idx]||0)+1;S.hist.unshift(idx);S.hist=S.hist.slice(0,14);save();
   const ch=$('chest');ch.classList.remove('idle');
@@ -397,7 +397,7 @@ function closeCard(){
   $('reveal').classList.remove('on');
   const ch=$('chest');ch.classList.remove('open','glow');ch.classList.add('idle');
   $('rays').className='rays';setGlow('#ffd36b');
-  busy=false;$('pull').disabled=false;render();
+  busy=false;$('pull').disabled=false;$('home').style.visibility='';render();
   if(S.sinceQuiz>=QUIZ_EVERY)setTimeout(startQuiz,350);
 }
 
