@@ -2,482 +2,95 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>시우의 보물상자 뽑기</title>
-<meta name="description" content="시우(초6)를 위한 보물상자 뽑기 게임. 무기·장비 20종이 5단계 등급과 확률로 나오고, 5번 뽑을 때마다 초6 문제를 맞혀야 다음 상자를 열 수 있어요.">
+<meta name="description" content="시우(초6)를 위한 3D 보물상자 뽑기 게임. 장비 60종을 모아 강화하고 합성해서 보스와 겨뤄요. 5번 뽑을 때마다 초6 문제가 나오고, 확률 실험실에서 확률을 직접 확인해요.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
-<style>
-:root{--c:#b8c0cc;--u:#4ade80;--r:#60a5fa;--e:#c084fc;--l:#fbbf24;--g:#ffd36b}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%}
-body{font-family:'Jua','Malgun Gothic',sans-serif;color:#fff;background:radial-gradient(ellipse at 50% 35%,#3b2a5c 0%,#1d1636 45%,#0c0a1a 100%);overflow-x:hidden;user-select:none}
-body.shake{animation:scr .5s linear}
-body.shake2{animation:scr2 .9s linear}
-@keyframes scr{0%,100%{transform:none}20%{transform:translate(-6px,3px)}40%{transform:translate(5px,-4px)}60%{transform:translate(-4px,-2px)}80%{transform:translate(3px,4px)}}
-@keyframes scr2{0%,100%{transform:none}10%{transform:translate(-12px,6px)}20%{transform:translate(10px,-8px)}30%{transform:translate(-9px,-5px)}40%{transform:translate(8px,8px)}50%{transform:translate(-7px,3px)}60%{transform:translate(6px,-6px)}70%{transform:translate(-4px,4px)}85%{transform:translate(2px,-2px)}}
-.wrap{max-width:540px;margin:0 auto;padding:12px 14px 24px;min-height:100%;display:flex;flex-direction:column}
-.top{display:flex;align-items:center;justify-content:space-between;gap:8px}
-h1{margin:0;font-size:24px;font-weight:normal;letter-spacing:1px;text-shadow:0 2px 0 #000,0 0 12px #ffcf5a88}
-h1 small{display:block;font-size:13px;color:#d9cdfa;letter-spacing:0}
-.iconbtn{background:#ffffff14;border:1px solid #ffffff2a;color:#fff;border-radius:12px;padding:6px 10px;font:inherit;font-size:18px;cursor:pointer}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0 6px}
-.stat{background:#ffffff10;border:1px solid #ffffff1f;border-radius:12px;padding:6px 4px;text-align:center}
-.stat b{display:block;font-size:20px;font-weight:normal;color:#ffe08a}
-.stat span{font-size:12px;color:#cfc6ea}
-.quizbar{display:flex;align-items:center;justify-content:center;gap:8px;margin:8px 0 0;font-size:15px;color:#e8defd}
-.dots{display:flex;gap:5px}
-.dot{width:16px;height:16px;border-radius:50%;background:#ffffff1c;border:2px solid #ffffff40}
-.dot.on{background:#ffd36b;border-color:#fff3c4;box-shadow:0 0 8px #ffd36b}
-.stage{position:relative;height:330px;display:flex;align-items:flex-end;justify-content:center;margin-top:4px}
-.rays{position:absolute;left:50%;top:52%;width:560px;height:560px;margin:-280px 0 0 -280px;border-radius:50%;opacity:0;pointer-events:none;
- background:repeating-conic-gradient(from 0deg,var(--g) 0 8deg,transparent 8deg 22deg);
- -webkit-mask:radial-gradient(circle,#000 0,#000 18%,transparent 68%);mask:radial-gradient(circle,#000 0,#000 18%,transparent 68%);transition:opacity .4s}
-.rays.on{opacity:.55;animation:spin 6s linear infinite}
-.rays.rainbow{background:repeating-conic-gradient(#ff5d5d 0 7deg,transparent 7deg 15deg,#ffb84d 15deg 22deg,transparent 22deg 30deg,#fff35c 30deg 37deg,transparent 37deg 45deg,#5dff8f 45deg 52deg,transparent 52deg 60deg,#5dc8ff 60deg 67deg,transparent 67deg 75deg,#b45dff 75deg 82deg,transparent 82deg 90deg);opacity:.75;animation:spin 3s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.luck{position:absolute;top:0;left:50%;transform:translateX(-50%);white-space:nowrap;background:#1f6b3a;border:2px solid #7dffaa;border-radius:20px;padding:4px 12px;font-size:14px;box-shadow:0 0 14px #4ade80aa;display:none;animation:bob 1.6s ease-in-out infinite}
-.luck.on{display:block}
-@keyframes bob{50%{transform:translate(-50%,-4px)}}
-.chest{position:relative;width:230px;height:185px;margin-bottom:26px;perspective:700px;cursor:pointer;filter:drop-shadow(0 0 0 transparent);transition:filter .3s}
-.chest.glow{filter:drop-shadow(0 0 22px var(--g)) drop-shadow(0 0 8px var(--g))}
-.chest.lucky:not(.glow){filter:drop-shadow(0 0 14px #4ade80aa)}
-.chest .base{position:absolute;bottom:0;left:0;right:0;height:115px;border-radius:8px 8px 14px 14px;
- background:linear-gradient(90deg,transparent 0 14%,#e9b949 14% 20%,transparent 20% 80%,#e9b949 80% 86%,transparent 86%),linear-gradient(#9a5a2c,#6b3a1a 70%,#4f2a12);
- border:4px solid #3a1f0d;box-shadow:inset 0 -10px 0 #0003,inset 0 6px 0 #fff2}
-.chest .lock{position:absolute;left:50%;top:8px;width:38px;height:44px;margin-left:-19px;background:linear-gradient(#ffe48a,#d99a1e);border:3px solid #6b4310;border-radius:8px;box-shadow:0 2px 0 #0005}
-.chest .lock::after{content:'';position:absolute;left:50%;top:12px;width:8px;height:14px;margin-left:-4px;background:#4a2b06;border-radius:4px 4px 2px 2px}
-.chest .lid{position:absolute;left:-4px;right:-4px;bottom:105px;height:78px;transform-origin:50% 100%;transition:transform .45s cubic-bezier(.3,1.6,.5,1);z-index:2;
- border-radius:60px 60px 8px 8px/40px 40px 8px 8px;
- background:linear-gradient(90deg,transparent 0 14%,#f0c453 14% 20%,transparent 20% 80%,#f0c453 80% 86%,transparent 86%),linear-gradient(#b06c37,#7d4520);
- border:4px solid #3a1f0d;box-shadow:inset 0 8px 0 #fff3}
-.chest.open .lid{transform:rotateX(115deg) translateY(-6px)}
-.chest .beam{position:absolute;left:50%;bottom:100px;width:170px;height:0;margin-left:-85px;border-radius:50% 50% 0 0;background:linear-gradient(to top,var(--g),transparent);opacity:.9;transition:height .35s ease-out;z-index:1;pointer-events:none}
-.chest.open .beam{height:330px}
-.chest.wobble{animation:wob .35s ease-in-out infinite}
-.chest.wobble2{animation:wob2 .18s linear infinite}
-@keyframes wob{0%,100%{transform:rotate(0)}25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
-@keyframes wob2{0%,100%{transform:translate(0,0) rotate(0)}25%{transform:translate(-4px,-3px) rotate(-6deg)}75%{transform:translate(4px,-3px) rotate(6deg)}}
-.chest.idle{animation:breath 2.4s ease-in-out infinite}
-@keyframes breath{50%{transform:translateY(-6px)}}
-.shadow{position:absolute;bottom:14px;left:50%;width:240px;height:26px;margin-left:-120px;background:radial-gradient(#0009,transparent 70%);border-radius:50%}
-.bigbtn{display:block;width:100%;margin:6px 0 0;padding:16px;font:inherit;font-size:26px;color:#3a2100;cursor:pointer;border:0;border-radius:18px;
- background:linear-gradient(#ffe58f,#f6b52e);box-shadow:0 6px 0 #a8650c,0 10px 20px #0006;transition:transform .08s}
-.bigbtn:active{transform:translateY(4px);box-shadow:0 2px 0 #a8650c}
-.bigbtn:disabled{filter:grayscale(.6) brightness(.8);cursor:default}
-.row{display:flex;gap:8px;margin-top:12px}
-.row button{flex:1;padding:12px;font:inherit;font-size:17px;color:#fff;background:#ffffff14;border:1px solid #ffffff30;border-radius:14px;cursor:pointer}
-.hist{margin-top:14px;background:#00000030;border-radius:14px;padding:8px 10px}
-.hist h3{margin:0 0 6px;font-size:14px;font-weight:normal;color:#cfc6ea}
-.hist .list{display:flex;flex-wrap:wrap;gap:5px;min-height:38px}
-.hist .h{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;background:#ffffff10;border:2px solid var(--t)}
-.foot{margin-top:auto;padding-top:14px;text-align:center;font-size:12px;color:#a99fca}
-/* overlays */
-.ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:16px;z-index:20;background:#05030ccc}
-.ov.on{display:flex}
-.panel{width:100%;max-width:480px;max-height:92vh;overflow:auto;background:linear-gradient(#2c2150,#1b1433);border:2px solid #ffffff30;border-radius:20px;padding:16px;box-shadow:0 20px 40px #000a}
-.panel h2{margin:0 0 10px;font-size:22px;font-weight:normal;text-align:center}
-.close{display:block;width:100%;margin-top:12px;padding:12px;font:inherit;font-size:18px;color:#fff;background:#ffffff18;border:1px solid #ffffff38;border-radius:12px;cursor:pointer}
-/* reveal card */
-#reveal{background:#05030c55;z-index:15}
-.card{position:relative;width:290px;padding:18px 16px 16px;text-align:center;border-radius:22px;background:linear-gradient(#2a2047,#16112b);border:3px solid var(--t);box-shadow:0 0 30px var(--t);animation:pop .5s cubic-bezier(.3,1.7,.5,1)}
-@keyframes pop{0%{transform:scale(.2) rotate(-10deg);opacity:0}100%{transform:none;opacity:1}}
-.card.t4{border-color:transparent;background:linear-gradient(#2a2047,#16112b) padding-box,conic-gradient(from var(--a,0deg),#ff5d5d,#ffb84d,#fff35c,#5dff8f,#5dc8ff,#b45dff,#ff5d5d) border-box;animation:pop .6s cubic-bezier(.3,1.7,.5,1),rb 2s linear infinite;box-shadow:0 0 50px #fbbf24,0 0 100px #ff5dd6aa}
-@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
-@keyframes rb{to{--a:360deg}}
-.card .tier{display:inline-block;padding:3px 14px;border-radius:20px;background:var(--t);color:#1a1230;font-size:16px}
-.card .frame{width:150px;height:150px;margin:12px auto 8px;border-radius:24px;display:flex;align-items:center;justify-content:center;font-size:92px;background:radial-gradient(circle,color-mix(in srgb,var(--t) 45%,transparent),#ffffff08 70%);border:2px solid var(--t)}
-.card.t3 .frame,.card.t4 .frame{animation:float 1.8s ease-in-out infinite}
-@keyframes float{50%{transform:translateY(-6px) scale(1.04)}}
-.card .name{font-size:28px;color:var(--t);text-shadow:0 2px 0 #000}
-.card .desc{font-size:15px;color:#ddd5f5;margin:4px 0 8px}
-.card .prob{font-size:16px;color:#fff;background:#ffffff14;border-radius:10px;padding:6px;margin-bottom:10px}
-.card .new{position:absolute;top:-14px;right:-10px;background:#ff3d6e;color:#fff;border-radius:14px;padding:4px 10px;font-size:15px;transform:rotate(10deg);box-shadow:0 3px 0 #8b0f30;animation:nb .8s ease-in-out infinite}
-@keyframes nb{50%{transform:rotate(10deg) scale(1.12)}}
-.card .ok{width:100%;padding:12px;font:inherit;font-size:22px;border:0;border-radius:14px;color:#1a1230;background:var(--t);cursor:pointer;box-shadow:0 4px 0 #0007}
-.bigtext{position:fixed;left:0;right:0;top:18%;text-align:center;font-size:58px;z-index:16;pointer-events:none;display:none;text-shadow:0 4px 0 #000,0 0 24px var(--t);color:var(--t)}
-.bigtext.on{display:block;animation:bt 1.4s ease-out forwards}
-.bigtext.t4{font-size:64px;background:linear-gradient(90deg,#ff5d5d,#ffb84d,#fff35c,#5dff8f,#5dc8ff,#b45dff);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 4px 0 #000) drop-shadow(0 0 20px #fbbf24)}
-@keyframes bt{0%{transform:scale(3);opacity:0}25%{transform:scale(1);opacity:1}80%{opacity:1}100%{transform:scale(1.1) translateY(-30px);opacity:0}}
-.flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:17}
-.flash.on{animation:fl .7s ease-out}
-@keyframes fl{0%{opacity:.95}100%{opacity:0}}
-canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:14}
-/* prob table */
-table{width:100%;border-collapse:collapse;font-size:16px}
-td{padding:6px 4px;border-bottom:1px solid #ffffff14}
-td.i{font-size:24px;width:36px;text-align:center}
-td.p{text-align:right;color:#ffe08a;white-space:nowrap}
-tr.th td{padding-top:12px;border-bottom:2px solid var(--t);color:var(--t);font-size:17px}
-.note{font-size:13px;color:#cfc6ea;text-align:center;margin:8px 0 0;line-height:1.5}
-/* dex */
-.dex{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.cell{border:2px solid var(--t);border-radius:14px;padding:6px 2px;text-align:center;background:#ffffff0a;position:relative}
-.cell .ic{font-size:34px;line-height:1.2}
-.cell.no .ic{filter:grayscale(1) brightness(.35)}
-.cell .nm{font-size:12px;line-height:1.2;min-height:29px;display:flex;align-items:center;justify-content:center}
-.cell .pp{font-size:11px;color:#ffe08a}
-.cell .cnt{position:absolute;top:-8px;right:-6px;background:var(--t);color:#1a1230;border-radius:10px;font-size:12px;padding:1px 6px}
-/* quiz */
-.qtop{text-align:center;font-size:14px;color:#d9cdfa}
-.chip{display:inline-block;background:#ffffff1c;border-radius:12px;padding:3px 10px;margin:6px 0;font-size:14px}
-.qtext{white-space:pre-line;font-size:22px;line-height:1.45;text-align:center;margin:10px 0 14px;word-break:keep-all}
-.opts{display:flex;flex-direction:column;gap:8px}
-.opt{padding:13px 12px;font:inherit;font-size:19px;color:#fff;background:#ffffff14;border:2px solid #ffffff38;border-radius:14px;cursor:pointer;word-break:keep-all;line-height:1.35}
-.opt:disabled{cursor:default}
-.opt.right{background:#16a34a;border-color:#86efac}
-.opt.wrong{background:#b91c1c;border-color:#fca5a5;animation:no .4s}
-@keyframes no{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
-.study{margin-top:14px;padding:14px;border-radius:16px;background:#3b2a12;border:2px solid #fbbf24;display:none}
-.study.on{display:block}
-.study h3{margin:0 0 6px;font-weight:normal;font-size:20px;color:#ffe08a;text-align:center}
-.study .ans{font-size:21px;text-align:center;margin:6px 0;color:#fff}
-.study .ans b{color:#7dffaa;font-weight:normal}
-.study .ex{font-size:17px;color:#f5e9d0;text-align:center;line-height:1.5;white-space:pre-line;word-break:keep-all}
-.study .tip{font-size:14px;color:#e5cf9a;text-align:center;margin-top:8px}
-.bar{height:12px;border-radius:8px;background:#0005;margin-top:12px;overflow:hidden}
-.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#fbbf24,#fde68a);transform-origin:left}
-.again{display:block;width:100%;margin-top:12px;padding:12px;font:inherit;font-size:20px;border:0;border-radius:14px;color:#3a2100;background:linear-gradient(#ffe58f,#f6b52e);cursor:pointer}
-.again:disabled{filter:grayscale(1) brightness(.7);cursor:default}
-.good{margin-top:14px;padding:14px;border-radius:16px;background:#123b22;border:2px solid #4ade80;text-align:center;display:none}
-.good.on{display:block}
-.good h3{margin:0 0 6px;font-weight:normal;font-size:24px;color:#7dffaa}
-.good p{margin:4px 0;font-size:16px;color:#d8f7e3;line-height:1.5;word-break:keep-all}
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="wrap">
-  <div class="top">
-    <h1>⚔️ 보물상자 뽑기<small>시우의 전설 장비를 모아라!</small></h1>
-    <div style="display:flex;gap:6px"><a class="iconbtn" id="home" href="https://thector0-art.github.io/playground/" title="놀이터 메인으로" style="text-decoration:none;font-size:15px;display:flex;align-items:center">🏠 메인</a><button class="iconbtn" id="snd" title="소리">🔊</button></div>
-  </div>
-  <div class="stats">
-    <div class="stat"><b id="sPulls">0</b><span>총 뽑기</span></div>
-    <div class="stat"><b id="sDex">0/20</b><span>도감</span></div>
-    <div class="stat"><b id="sQuiz">0</b><span>맞힌 문제</span></div>
-    <div class="stat"><b id="sLeg">0</b><span>전설</span></div>
-  </div>
-  <div class="quizbar">📝 문제까지 <div class="dots" id="dots"></div></div>
-  <div class="stage">
-    <div class="rays" id="rays"></div>
-    <div class="luck" id="luck">🍀 행운 상자! 레어 이상 확률 2배</div>
-    <div class="shadow"></div>
-    <div class="chest idle" id="chest">
-      <div class="beam"></div>
-      <div class="lid"></div>
-      <div class="base"><div class="lock"></div></div>
+<canvas id="gl"></canvas>
+<div id="app">
+  <header class="top">
+    <h1>보물상자 뽑기<small id="sub">시우의 전설 장비를 모아라!</small></h1>
+    <div class="tools"><a class="iconbtn" id="home" href="https://thector0-art.github.io/playground/" title="놀이터 메인으로">🏠 메인</a><button class="iconbtn" id="snd" title="소리">🔊</button></div>
+  </header>
+
+  <!-- 뽑기 -->
+  <section class="screen on" id="scDraw">
+    <div class="stage" id="stDraw">
+      <div class="stats"><span>뽑기 <b id="sPulls">0</b></span><span>도감 <b id="sDex">0/60</b></span><span>맞힌 문제 <b id="sQuiz">0</b></span><span>전설 <b id="sLeg">0</b></span></div>
+      <div class="luck" id="luck"></div>
+      <div class="skip" id="skip">화면을 톡 하면 빨리 넘어가요</div>
     </div>
-  </div>
-  <button class="bigbtn" id="pull">🗝️ 상자 열기!</button>
-  <div class="row">
-    <button id="btnProb">📊 확률표</button>
-    <button id="btnDex">📖 장비 도감</button>
-  </div>
-  <div class="hist"><h3>최근에 나온 장비</h3><div class="list" id="hist"></div></div>
-  <div class="foot">진짜 돈은 전혀 쓰지 않는 연습용 뽑기예요 · <a href="#" id="reset" style="color:#a99fca">처음부터 다시</a></div>
+    <div class="pane" id="drawPane">
+      <div class="chests" id="chests"></div>
+      <div class="quizbar">📝 문제까지 <div class="dots" id="dots"></div><button class="mini" id="btnProb">📊 확률표</button></div>
+      <button class="bigbtn" id="pull">🗝️ 상자 열기!</button>
+      <div class="hist" id="hist"></div>
+      <div class="foot">진짜 돈은 전혀 쓰지 않는 연습용 뽑기예요</div>
+    </div>
+    <div class="pane reveal" id="reveal"></div>
+  </section>
+
+  <!-- 내 장비 -->
+  <section class="screen" id="scGear">
+    <div class="stage" id="stGear"><div class="power" id="power"></div></div>
+    <div class="pane" id="gearPane"></div>
+  </section>
+
+  <!-- 모험 -->
+  <section class="screen" id="scAdv"><div class="pane full" id="advPane"></div></section>
+
+  <!-- 보스전 -->
+  <section class="screen" id="scBattle">
+    <div class="stage" id="stBattle">
+      <div class="hp"><div class="who"><span id="bName"></span><span id="bHp"></span></div><div class="hpbar"><i id="bBar"></i></div><div class="weak" id="bWeak"></div></div>
+      <div class="hearts" id="hearts"></div><div class="combo" id="combo"></div><div class="say" id="say"></div><div id="dmg"></div>
+    </div>
+    <div class="pane" id="battlePane"></div>
+  </section>
+
+  <nav id="nav">
+    <button data-tab="draw" class="on"><i>🗝️</i>뽑기</button>
+    <button data-tab="gear"><i>🧑‍🚀</i>내 장비</button>
+    <button data-tab="adv"><i>⚔️</i>모험</button>
+    <button data-tab="lab"><i>🔬</i>실험실</button>
+    <button data-tab="dex"><i>📖</i>도감</button>
+  </nav>
 </div>
 
 <div class="bigtext" id="bigtext"></div>
 <div class="flash" id="flash"></div>
 <canvas id="fx"></canvas>
 
-<div class="ov" id="reveal"><div class="card" id="card"></div></div>
-
 <div class="ov" id="probOv"><div class="panel">
-  <h2>📊 아이템별 확률</h2>
+  <h2 id="probTitle">📊 아이템별 확률</h2>
   <table id="probTable"></table>
   <p class="note" id="probNote"></p>
   <button class="close" data-close="probOv">닫기</button>
 </div></div>
 
-<div class="ov" id="dexOv"><div class="panel">
+<div class="ov" id="dexOv"><div class="panel wide">
   <h2>📖 장비 도감 <span id="dexCount"></span></h2>
-  <div class="dex" id="dex"></div>
+  <div id="dex"></div>
+  <p class="note"><a href="#" id="reset">처음부터 다시 하기</a></p>
   <button class="close" data-close="dexOv">닫기</button>
 </div></div>
 
-<div class="ov" id="quizOv"><div class="panel">
-  <div class="qtop">📝 5번 뽑았어요! 문제를 맞혀야 다음 상자를 열 수 있어요</div>
-  <div style="text-align:center"><span class="chip" id="qChip"></span></div>
-  <div class="qtext" id="qText"></div>
-  <div class="opts" id="qOpts"></div>
-  <div class="study" id="study">
-    <h3>📚 잠깐 공부 시간!</h3>
-    <div class="ans">정답은 <b id="stAns"></b></div>
-    <div class="ex" id="stEx"></div>
-    <div class="tip">천천히 읽어 보고, 10초 뒤에 다시 풀어요</div>
-    <div class="bar"><i id="stBar"></i></div>
-    <button class="again" id="again" disabled>10초 뒤에 다시 풀기</button>
-  </div>
-  <div class="good" id="good">
-    <h3>정답! 🎉</h3>
-    <p id="goodMsg"></p>
-    <button class="again" id="goOn">🗝️ 상자 열러 가기</button>
-  </div>
-</div></div>
+<div class="ov" id="fuseOv"><div class="panel" id="fusePanel"></div></div>
+<div class="ov" id="labOv"><div class="panel wide" id="labPanel"></div></div>
+<div class="ov" id="quizOv"><div class="panel"><div class="qtop" id="quizTop"></div><div id="quizBox"></div></div></div>
+<div class="toast" id="toast"></div>
 
+<script src="three.global.js"></script>
 <script src="questions.js"></script>
-<script>
-/* ---------- 등급과 아이템 ---------- */
-const TIERS=[
- {id:'c',name:'흔함',color:'#b8c0cc'},
- {id:'u',name:'보통',color:'#4ade80'},
- {id:'r',name:'레어',color:'#60a5fa'},
- {id:'e',name:'에픽',color:'#c084fc'},
- {id:'l',name:'전설',color:'#fbbf24'}
-];
-// [아이콘, 이름, 등급(0~4), 확률(1000분의 몇 = 0.1% 단위), 설명]
-const ITEMS=[
- ['🪵','나무 막대검',0,100,'모든 모험은 이 검에서 시작돼요'],
- ['🧤','가죽 장갑',0,100,'손이 따뜻하고 미끄러지지 않아요'],
- ['🥾','튼튼 장화',0,90,'진흙탕도 첨벙첨벙 걸을 수 있어요'],
- ['🧢','모험가 모자',0,90,'햇빛을 가려 주는 든든한 모자'],
- ['🏹','연습용 활',0,90,'과녁 맞히기 연습에 딱 좋아요'],
- ['🪃','나무 부메랑',0,80,'던지면 빙글빙글 돌아와요'],
- ['⚔️','강철 쌍검',1,60,'양손에 하나씩, 두 배로 빠른 공격'],
- ['🛡️','철갑 방패',1,60,'웬만한 공격은 튕겨 내요'],
- ['🪓','숲지기 도끼',1,50,'숲을 지키는 사람이 쓰던 도끼'],
- ['🔨','대장장이 망치',1,50,'두드리면 장비가 더 단단해져요'],
- ['🧭','길잡이 나침반',1,50,'어떤 미로에서도 길을 찾아 줘요'],
- ['🔱','파도 삼지창',2,40,'휘두르면 작은 파도가 일어나요'],
- ['🪄','번개 지팡이',2,30,'끝에서 찌릿찌릿 번개가 튀어요'],
- ['💍','힘의 반지',2,30,'끼면 힘이 두 배로 세져요'],
- ['🧿','수호 부적',2,20,'나쁜 기운을 막아 주는 푸른 눈'],
- ['🐲','용비늘 갑옷',3,20,'용의 비늘로 만든 불에 타지 않는 갑옷'],
- ['☄️','유성 망치',3,20,'하늘에서 떨어진 별로 만든 망치'],
- ['🌙','달빛 활',3,10,'달이 뜬 밤에만 빛나는 신비한 활'],
- ['☀️','태양의 성검',4,6,'세상에서 가장 밝게 빛나는 전설의 검'],
- ['🌌','은하수 날개',4,4,'별빛 날개로 하늘 끝까지 날 수 있어요']
-].map(([icon,name,t,w,desc],i)=>({i,icon,name,t,w,desc}));
-const QUIZ_EVERY=5;
-
-/* ---------- 저장 ---------- */
-const KEY='siwoo-treasure-v1';
-const fresh=()=>({pulls:0,owned:{},sinceQuiz:0,luck:false,right:0,wrong:0,hist:[],muted:false});
-let S;try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=fresh()}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-
-/* ---------- 확률 ---------- */
-function weights(luck){
-  if(!luck)return ITEMS.map(x=>x.w);
-  const hi=ITEMS.filter(x=>x.t>=2).reduce((a,x)=>a+x.w,0), lo=1000-hi, k=(1000-hi*2)/lo;
-  return ITEMS.map(x=>x.t>=2?x.w*2:x.w*k);
-}
-const pct=w=>{const p=w/10;return (Math.round(p*100)/100).toString()+'%'};
-function roll(luck){
-  const W=weights(luck),sum=W.reduce((a,b)=>a+b,0);let r=Math.random()*sum;
-  for(let i=0;i<W.length;i++){r-=W[i];if(r<0)return i}
-  return 0;
-}
-
-/* ---------- 소리 ---------- */
-let AC=null;
-function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
-function tone(f,d=.15,type='sine',vol=.18,when=0){
-  if(S.muted)return;const a=ac();if(!a)return;const t=a.currentTime+when;
-  const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+d);
-  o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.05);
-}
-function noise(d=.3,vol=.12,when=0){
-  if(S.muted)return;const a=ac();if(!a)return;const t=a.currentTime+when;
-  const b=a.createBuffer(1,a.sampleRate*d,a.sampleRate),ch=b.getChannelData(0);for(let i=0;i<ch.length;i++)ch[i]=(Math.random()*2-1)*(1-i/ch.length);
-  const s=a.createBufferSource(),g=a.createGain();s.buffer=b;g.gain.value=vol;s.connect(g);g.connect(a.destination);s.start(t);
-}
-const SFX={
-  tick:k=>tone(330+k*140,.12,'triangle',.15),
-  open:[
-    ()=>{tone(523,.12);tone(659,.15,'sine',.15,.08)},
-    ()=>{[523,659,784].forEach((f,i)=>tone(f,.18,'triangle',.16,i*.08))},
-    ()=>{[523,659,784,1047].forEach((f,i)=>tone(f,.22,'triangle',.17,i*.08));tone(1568,.5,'sine',.06,.35)},
-    ()=>{noise(.4,.15);[392,523,659,784,1047,1319].forEach((f,i)=>tone(f,.3,'square',.07,i*.07));[1568,2093].forEach((f,i)=>tone(f,.8,'sine',.06,.5+i*.12))},
-    ()=>{noise(.6,.2);const m=[[523,0],[659,.12],[784,.24],[1047,.36],[784,.6],[1047,.72],[1319,.9]];
-      m.forEach(([f,w])=>{tone(f,.35,'square',.08,w);tone(f/2,.35,'triangle',.08,w)});
-      tone(1568,1.4,'sine',.07,1.1);tone(2093,1.4,'sine',.05,1.2);for(let i=0;i<10;i++)tone(2000+Math.random()*2000,.15,'sine',.03,1.2+i*.12)}
-  ],
-  pop:()=>{noise(.25,.08);tone(800+Math.random()*900,.2,'sine',.05)},
-  right:()=>[659,784,1047,1319].forEach((f,i)=>tone(f,.2,'triangle',.16,i*.09)),
-  wrong:()=>{tone(220,.3,'sawtooth',.08);tone(185,.4,'sawtooth',.08,.15)}
-};
-
-/* ---------- 효과(파티클) ---------- */
-const cv=document.getElementById('fx'),cx=cv.getContext('2d');let P=[],running=false;
-function fit(){const d=window.devicePixelRatio||1;cv.width=innerWidth*d;cv.height=innerHeight*d;cx.setTransform(d,0,0,d,0,0)}
-fit();addEventListener('resize',fit);
-function burst(x,y,n,colors,o={}){
-  const sp=o.speed||6;
-  for(let k=0;k<n;k++){const a=Math.random()*Math.PI*2,s=sp*(.3+Math.random()*.9);
-    P.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-(o.up||0),g:o.grav??.12,life:(o.life||60)*(.6+Math.random()*.6),age:0,
-      size:(o.size||4)*(.6+Math.random()*.8),c:colors[k%colors.length],shape:o.shape||'dot',rot:Math.random()*6,vr:(Math.random()-.5)*.3})}
-  go();
-}
-function confetti(n,colors){
-  for(let k=0;k<n;k++)P.push({x:Math.random()*innerWidth,y:-20-Math.random()*innerHeight*.5,vx:(Math.random()-.5)*2,vy:2+Math.random()*3,g:.03,
-    life:220,age:0,size:6+Math.random()*6,c:colors[k%colors.length],shape:'rect',rot:Math.random()*6,vr:(Math.random()-.5)*.3});
-  go();
-}
-function star(x,y,r,rot){cx.beginPath();for(let i=0;i<10;i++){const rr=i%2?r*.45:r,a=rot+i*Math.PI/5;cx.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}cx.closePath();cx.fill()}
-function go(){if(running)return;running=true;requestAnimationFrame(step)}
-function step(){
-  cx.clearRect(0,0,innerWidth,innerHeight);
-  P=P.filter(p=>p.age<p.life);
-  for(const p of P){
-    p.age++;p.vx*=.985;p.vy=p.vy*.985+p.g;p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;
-    const al=Math.max(0,1-p.age/p.life);cx.globalAlpha=p.shape==='rect'?Math.min(1,al*2):al;cx.fillStyle=p.c;
-    if(p.shape==='rect'){cx.save();cx.translate(p.x,p.y);cx.rotate(p.rot);cx.fillRect(-p.size/2,-p.size/4,p.size,p.size/2);cx.restore()}
-    else if(p.shape==='star')star(p.x,p.y,p.size,p.rot);
-    else{cx.beginPath();cx.arc(p.x,p.y,p.size,0,7);cx.fill()}
-  }
-  cx.globalAlpha=1;
-  if(P.length)requestAnimationFrame(step);else running=false;
-}
-const RAINBOW=['#ff5d5d','#ffb84d','#fff35c','#5dff8f','#5dc8ff','#b45dff','#ffffff'];
-function fireworks(ms){
-  const end=Date.now()+ms;
-  (function one(){if(Date.now()>end)return;
-    const x=innerWidth*(.15+Math.random()*.7),y=innerHeight*(.12+Math.random()*.4),c=[RAINBOW[Math.floor(Math.random()*6)],'#fff','#ffe08a'];
-    burst(x,y,70,c,{speed:7,grav:.07,life:70,size:3});SFX.pop();setTimeout(one,260+Math.random()*220)})();
-}
-
-/* ---------- 화면 ---------- */
-const $=id=>document.getElementById(id);
-const wait=ms=>new Promise(r=>setTimeout(r,ms));
-let busy=false;
-function render(){
-  $('sPulls').textContent=S.pulls;
-  const got=ITEMS.filter(x=>S.owned[x.i]).length;
-  $('sDex').textContent=got+'/20';$('sQuiz').textContent=S.right;
-  $('sLeg').textContent=ITEMS.filter(x=>x.t===4).reduce((a,x)=>a+(S.owned[x.i]||0),0);
-  $('dots').innerHTML=Array.from({length:QUIZ_EVERY},(_,k)=>`<div class="dot${k<S.sinceQuiz?' on':''}"></div>`).join('');
-  $('luck').classList.toggle('on',!!S.luck);$('chest').classList.toggle('lucky',!!S.luck);
-  $('hist').innerHTML=S.hist.length?S.hist.map(i=>{const it=ITEMS[i];return `<div class="h" style="--t:${TIERS[it.t].color}" title="${it.name}">${it.icon}</div>`}).join(''):'<span style="color:#8f86b0;font-size:14px">아직 없어요. 상자를 열어 보세요!</span>';
-  $('snd').textContent=S.muted?'🔇':'🔊';
-}
-function setGlow(color){document.documentElement.style.setProperty('--g',color)}
-function chestCenter(){const r=$('chest').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height*.35]}
-
-async function pull(){
-  if(busy)return;
-  if(S.sinceQuiz>=QUIZ_EVERY){startQuiz();return}
-  busy=true;ac();$('pull').disabled=true;$('home').style.visibility='hidden';
-  const luck=!!S.luck,idx=roll(luck),it=ITEMS[idx],t=it.t,isNew=!S.owned[idx];
-  S.luck=false;S.pulls++;S.sinceQuiz++;S.owned[idx]=(S.owned[idx]||0)+1;S.hist.unshift(idx);S.hist=S.hist.slice(0,14);save();
-  const ch=$('chest');ch.classList.remove('idle');
-  // 1) 두근두근: 등급 색이 한 단계씩 올라가요
-  ch.classList.add('wobble','glow');
-  for(let k=0;k<=t;k++){setGlow(TIERS[k].color);SFX.tick(k);await wait(k===0?650:560)}
-  if(t>=3){ch.classList.remove('wobble');ch.classList.add('wobble2');noise(.5,.06);await wait(t===4?1100:600)}
-  ch.classList.remove('wobble','wobble2');
-  // 2) 열기
-  const [x,y]=chestCenter(),col=TIERS[t].color;
-  ch.classList.add('open');SFX.open[t]();
-  const rays=$('rays');
-  if(t>=2){rays.classList.add('on');if(t===4)rays.classList.add('rainbow')}
-  if(t>=3){$('flash').classList.remove('on');void $('flash').offsetWidth;$('flash').classList.add('on');document.body.classList.add(t===4?'shake2':'shake')}
-  const N=[14,34,60,110,180][t];
-  burst(x,y,N,t===4?RAINBOW:[col,'#fff',col],{speed:[4,5,7,9,11][t],up:2,life:[40,55,70,85,100][t],size:t>=2?5:3.5,shape:t>=2?'star':'dot'});
-  if(t>=2){const bt=$('bigtext');bt.className='bigtext';bt.style.setProperty('--t',col);bt.textContent=['','','✨ 레어! ✨','💜 에픽!! 💜','🌈 전설 등장!!! 🌈'][t];void bt.offsetWidth;bt.classList.add('on');if(t===4)bt.classList.add('t4')}
-  if(t>=3)confetti(t===4?160:70,t===4?RAINBOW:[col,'#fff','#e9d5ff']);
-  if(t===4)fireworks(4200);
-  await wait([450,500,700,1000,1300][t]);
-  document.body.classList.remove('shake','shake2');
-  showCard(it,isNew,luck);
-}
-function showCard(it,isNew,luck){
-  const T=TIERS[it.t],c=$('card');
-  c.className='card t'+it.t;c.style.setProperty('--t',T.color);
-  c.innerHTML=`${isNew?'<div class="new">NEW!</div>':''}<div class="tier">${T.name}</div>
-   <div class="frame">${it.icon}</div><div class="name">${it.name}</div><div class="desc">${it.desc}</div>
-   <div class="prob">나올 확률 ${pct(it.w)}${luck?' · 🍀 행운 상자':''}<br><span style="font-size:13px;color:#cfc6ea">지금까지 ${S.owned[it.i]}개 모음</span></div>
-   <button class="ok" id="okBtn">${it.t>=3?'우와! 받기':'좋아!'}</button>`;
-  $('reveal').classList.add('on');
-  $('okBtn').onclick=closeCard;
-}
-function closeCard(){
-  $('reveal').classList.remove('on');
-  const ch=$('chest');ch.classList.remove('open','glow');ch.classList.add('idle');
-  $('rays').className='rays';setGlow('#ffd36b');
-  busy=false;$('pull').disabled=false;$('home').style.visibility='';render();
-  if(S.sinceQuiz>=QUIZ_EVERY)setTimeout(startQuiz,350);
-}
-
-/* ---------- 문제 ---------- */
-const SUBNAME={idiom:'사자성어·속담',word:'낱말·맞춤법',math:'수학',eng6:'영어',sci:'과학'};
-const recent=[];let QZ=null,timer=null;
-function newQuestion(){
-  const subs=Object.keys(SIWOO);let it,s;
-  for(let g=0;g<30;g++){s=pick1(subs);it=pick1(SIWOO[s]);if(!recent.includes(it.base))break}
-  recent.push(it.base);if(recent.length>40)recent.shift();
-  const q=it.gen?genQ(it):cardQ(it);q.sub=s;return q;
-}
-function startQuiz(){
-  if(QZ)return;
-  QZ={q:newQuestion(),tries:0};
-  $('good').classList.remove('on');$('study').classList.remove('on');
-  drawQuiz();$('quizOv').classList.add('on');$('pull').disabled=true;
-}
-function drawQuiz(){
-  const q=QZ.q;
-  $('qChip').textContent=`${SUBNAME[q.sub]} · ${q.label}${QZ.tries?` · ${QZ.tries+1}번째 도전`:''}`;
-  $('qText').textContent=q.q;
-  const box=$('qOpts');box.innerHTML='';
-  shuffle(q.opts.slice()).forEach(o=>{const b=document.createElement('button');b.className='opt';b.textContent=o;b.onclick=()=>answer(o,b);box.appendChild(b)});
-}
-function answer(o,btn){
-  const q=QZ.q;[...$('qOpts').children].forEach(b=>b.disabled=true);
-  if(o===q.ans){
-    btn.classList.add('right');SFX.right();
-    const [x,y]=[innerWidth/2,innerHeight*.4];burst(x,y,50,['#4ade80','#fff','#fde68a'],{speed:7,shape:'star',life:60});
-    S.right++;S.sinceQuiz=0;
-    let msg;
-    if(QZ.tries===0){S.luck=true;msg='한 번에 맞혔어요! 상으로 <b style="color:#7dffaa">🍀 행운 상자</b>를 받았어요.<br>다음 한 번은 레어·에픽·전설 확률이 2배!'}
-    else msg='공부한 걸 기억해서 맞혔어요. 멋져요! 💪';
-    if(lesson(q))msg+=`<br><span style="color:#b9e8c9;font-size:14px">${esc(lesson(q))}</span>`;
-    $('goodMsg').innerHTML=msg;$('good').classList.add('on');save();
-  }else{
-    btn.classList.add('wrong');SFX.wrong();S.wrong++;QZ.tries++;save();
-    $('stAns').textContent=q.ans;
-    $('stEx').textContent=lesson(q);
-    $('study').classList.add('on');
-    const bar=$('stBar'),ag=$('again');ag.disabled=true;
-    let left=10;bar.style.transition='none';bar.style.transform='scaleX(1)';ag.textContent=`${left}초 뒤에 다시 풀기`;
-    setTimeout(()=>{bar.style.transition='transform 1s linear';bar.style.transform='scaleX(.9)'},30);
-    clearInterval(timer);timer=setInterval(()=>{left--;bar.style.transform=`scaleX(${Math.max(0,(left-1)/10)})`;
-      if(left>0){ag.textContent=`${left}초 뒤에 다시 풀기`}else{clearInterval(timer);ag.disabled=false;ag.textContent='✏️ 다시 풀기'}},1000);
-    setTimeout(()=>$('study').scrollIntoView({behavior:'smooth',block:'nearest'}),50);
-  }
-}
-function lesson(q){let ex=q.ex||'';if(q.head&&q.head!==q.ans&&!ex.includes(q.head))ex=`${q.head} : ${ex}`;return ex===q.ans?'':ex}
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-$('again').onclick=()=>{$('study').classList.remove('on');drawQuiz();$('quizOv').querySelector('.panel').scrollTop=0};
-$('goOn').onclick=()=>{$('quizOv').classList.remove('on');QZ=null;$('pull').disabled=false;render()};
-
-/* ---------- 확률표·도감 ---------- */
-function drawProb(){
-  const W=weights(S.luck);let h='';
-  TIERS.forEach((T,t)=>{
-    const its=ITEMS.filter(x=>x.t===t),sum=its.reduce((a,x)=>a+W[x.i],0);
-    h+=`<tr class="th" style="--t:${T.color}"><td colspan="2">${T.name}</td><td class="p" style="color:${T.color}">합계 ${pct(sum)}</td></tr>`;
-    its.forEach(x=>h+=`<tr><td class="i">${x.icon}</td><td>${x.name}</td><td class="p">${pct(W[x.i])}</td></tr>`);
-  });
-  $('probTable').innerHTML=h;
-  $('probNote').innerHTML=(S.luck?'🍀 지금은 행운 상자라서 레어 이상이 2배로 바뀐 확률이에요.<br>':'')+'20가지를 모두 더하면 100%예요. 1%는 100번에 1번쯤 나온다는 뜻이에요.<br>5번 뽑을 때마다 문제가 나오고, 한 번에 맞히면 🍀 행운 상자를 받아요.';
-}
-function drawDex(){
-  $('dexCount').textContent=`${ITEMS.filter(x=>S.owned[x.i]).length}/20`;
-  $('dex').innerHTML=ITEMS.map(x=>{const n=S.owned[x.i]||0,T=TIERS[x.t];
-    return `<div class="cell${n?'':' no'}" style="--t:${T.color}">${n?`<div class="cnt">×${n}</div>`:''}<div class="ic">${x.icon}</div><div class="nm">${n?x.name:'???'}</div><div class="pp">${T.name} ${pct(x.w)}</div></div>`}).join('');
-}
-
-/* ---------- 연결 ---------- */
-$('pull').onclick=pull;$('chest').onclick=pull;
-$('btnProb').onclick=()=>{drawProb();$('probOv').classList.add('on')};
-$('btnDex').onclick=()=>{drawDex();$('dexOv').classList.add('on')};
-document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).classList.remove('on'));
-$('snd').onclick=()=>{S.muted=!S.muted;save();render();if(!S.muted)tone(660,.1)};
-$('reset').onclick=e=>{e.preventDefault();if(confirm('모은 장비와 기록이 모두 지워져요. 처음부터 다시 할까요?')){const m=S.muted;S=fresh();S.muted=m;save();render()}};
-render();
-if(S.sinceQuiz>=QUIZ_EVERY)setTimeout(startQuiz,400);
-</script>
+<script src="data.js"></script>
+<script src="questions2.js"></script>
+<script src="models.js"></script>
+<script src="stage.js"></script>
+<script src="lab.js"></script>
+<script src="game.js"></script>
 </body>
 </html>
