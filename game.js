@@ -134,16 +134,16 @@ async function openShow(it,isNew,prob){
   $('rvOk').onclick=end;if($('rvEq'))$('rvEq').onclick=()=>{S.eq[it.slot]=it.i;save();SFX.equip();toast(`${it.name} 장착! 힘 ${power()}`);end()};
 }
 
-/* ---------- 문제 (맞힐 때까지 다시 풀기, 틀리면 10초 공부) ---------- */
+/* ---------- 문제 (틀리면 10초 공부하고 다른 문제, 맞혀야 넘어가요) ---------- */
 const SUBNAME={idiom:'사자성어·속담',word:'낱말·맞춤법',math:'수학',eng6:'영어',sci:'과학'};
 const BYID={};for(const s in SIWOO)SIWOO[s].forEach(it=>BYID[it.id]=[s,it]);
 const today=()=>{const d=new Date();return Math.floor((d-d.getTimezoneOffset()*6e4)/864e5)};
 const REV=[1,3,7],recent=[];
 const dueList=()=>Object.keys(S.rev).filter(id=>BYID[id]&&S.rev[id].d<=today());
-function newQuestion(){
-  let s,it,rev=false;const due=dueList().filter(id=>!recent.includes(BYID[id][1].base));
+function newQuestion(sub){ // sub: 틀린 뒤에는 같은 과목에서 다른 문제를 내요
+  let s,it,rev=false;const due=dueList().filter(id=>!recent.includes(BYID[id][1].base)&&(!sub||BYID[id][0]===sub));
   if(due.length&&Math.random()<.6){[s,it]=BYID[pick1(due)];rev=true}
-  else for(let g=0;g<40;g++){s=pick1(Object.keys(SIWOO));it=pick1(SIWOO[s]);if(!recent.includes(it.base))break}
+  else for(let g=0;g<40;g++){s=sub||pick1(Object.keys(SIWOO));it=pick1(SIWOO[s]);if(!recent.includes(it.base))break}
   recent.push(it.base);if(recent.length>40)recent.shift();const q=it.gen?genQ(it):cardQ(it);q.sub=s;q.rev=rev||!!S.rev[it.id];q.id=it.id;return q;
 }
 function remember(q,first){ // 틀린 문제는 1일, 3일, 7일 뒤에 다시 나와요
@@ -152,8 +152,8 @@ function remember(q,first){ // 틀린 문제는 1일, 3일, 7일 뒤에 다시 �
 function lesson(q){let ex=q.ex||'';if(q.head&&q.head!==q.ans&&!ex.includes(q.head))ex=`${q.head} : ${ex}`;return ex===q.ans?'':ex}
 /* box 안에 문제를 그려요. onWrong(): 틀렸을 때마다, onRight(처음에 맞혔나): 맞혔을 때 */
 let studyT=null;
-function askQuiz(box,{onWrong,onRight,retry='✏️ 다시 풀기'}){
-  const q=newQuestion();let tries=0;
+function askQuiz(box,{onWrong,onRight,retry='✏️ 다른 문제 풀기'}){
+  let q=newQuestion(),tries=0;
   const draw=()=>{
     box.innerHTML=`<span class="chip">${q.rev?'🔁 복습 · ':''}${[...new Set([SUBNAME[q.sub],q.label.replace('수학 · ','')])].join(' · ')}${tries?` · ${tries+1}번째 도전`:''}</span><div class="qtext"></div><div class="opts"></div><div class="after"></div>`;
     box.querySelector('.qtext').textContent=q.q;const o=box.querySelector('.opts');
@@ -162,14 +162,14 @@ function askQuiz(box,{onWrong,onRight,retry='✏️ 다시 풀기'}){
   };
   const pickOpt=(x,b,o)=>{
     [...o.children].forEach(c=>c.disabled=true);
-    if(x===q.ans){b.classList.add('right');SFX.right();S.right++;if(tries===0)remember(q,true);save();onRight(tries===0,box.querySelector('.after'),q)}
-    else{b.classList.add('wrong');SFX.wrong();S.wrong++;if(tries===0)remember(q,false);tries++;save();const stop=onWrong&&onWrong(tries);study(box.querySelector('.after'),q,stop)}
+    if(x===q.ans){b.classList.add('right');SFX.right();S.right++;remember(q,true);save();onRight(tries===0,box.querySelector('.after'),q)}
+    else{b.classList.add('wrong');SFX.wrong();S.wrong++;remember(q,false);tries++;save();const stop=onWrong&&onWrong(tries);study(box.querySelector('.after'),q,stop)}
   };
-  const study=(a,q,stop)=>{
-    a.innerHTML=`<div class="study"><h3>📚 잠깐 공부 시간!</h3><div class="ans">정답은 <b></b></div><div class="ex"></div><div class="tip">천천히 읽어 보고, ${STUDY}초 뒤에 ${stop?'계속해요':'다시 풀어요'}</div><div class="bar"><i></i></div><button class="btn go" disabled></button></div>`;
-    a.querySelector('.ans b').textContent=q.ans;a.querySelector('.ex').textContent=lesson(q);const bar=a.querySelector('.bar i'),btn=a.querySelector('button'),t0=Date.now();clearInterval(studyT);
-    const f=()=>{const l=STUDY-(Date.now()-t0)/1000;bar.style.transform=`scaleX(${Math.max(0,l/STUDY)})`;if(l>0)btn.textContent=`${Math.ceil(l)}초 뒤에 ${stop?'계속하기':'다시 풀기'}`;else{clearInterval(studyT);btn.disabled=false;btn.textContent=stop?'계속하기':retry}};f();studyT=setInterval(f,100);
-    btn.onclick=()=>stop?stop():draw();setTimeout(()=>a.scrollIntoView({behavior:'smooth',block:'nearest'}),60);
+  const study=(a,w,stop)=>{ // w: 방금 틀린 문제
+    a.innerHTML=`<div class="study"><h3>📚 잠깐 공부 시간!</h3><div class="ans">정답은 <b></b></div><div class="ex"></div><div class="tip">천천히 읽어 보고, ${STUDY}초 뒤에 ${stop?'계속해요':'다른 문제를 풀어요'}</div><div class="bar"><i></i></div><button class="btn go" disabled></button></div>`;
+    a.querySelector('.ans b').textContent=w.ans;a.querySelector('.ex').textContent=lesson(w);const bar=a.querySelector('.bar i'),btn=a.querySelector('button'),t0=Date.now();clearInterval(studyT);
+    const f=()=>{const l=STUDY-(Date.now()-t0)/1000;bar.style.transform=`scaleX(${Math.max(0,l/STUDY)})`;if(l>0)btn.textContent=`${Math.ceil(l)}초 뒤에 ${stop?'계속하기':'다른 문제 풀기'}`;else{clearInterval(studyT);btn.disabled=false;btn.textContent=stop?'계속하기':retry}};f();studyT=setInterval(f,100);
+    btn.onclick=()=>{if(stop)return stop();q=newQuestion(w.sub);draw()};setTimeout(()=>a.scrollIntoView({behavior:'smooth',block:'nearest'}),60);
   };
   draw();
 }
@@ -178,7 +178,7 @@ function pullQuiz(){
   if(quizOn||busy)return;quizOn=true;show('quizOv');$('quizTop').textContent='📝 5번 뽑았어요! 문제를 맞혀야 다음 상자를 열 수 있어요';
   askQuiz($('quizBox'),{onRight(first,a,q){
     S.sinceQuiz=0;if(first){S.streak++;S.luck=true}else{S.streak=0;S.luck=false}save();
-    const l=lesson(q);a.innerHTML=`<div class="good"><h3>정답! 🎉</h3><p>${first?`${S.streak>1?`${S.streak}번 연속으로 한 번에 맞혔어요!`:'한 번에 맞혔어요!'} 🍀 행운 상자를 받았어요.<br>다음 상자는 전설 확률이 <b style="color:#ffe08a;font-weight:normal">1% → ${legendPct()}%</b>, 레어와 에픽은 2배!`:'공부한 걸 기억해서 맞혔어요. 멋져요! 💪<br>이 문제는 내일 복습으로 다시 나와요.'}${l?`<br><span style="font-size:14px;color:#b9e8c9">${esc(l)}</span>`:''}</p><button class="btn go">🗝️ 상자 열러 가기</button></div>`;
+    const l=lesson(q);a.innerHTML=`<div class="good"><h3>정답! 🎉</h3><p>${first?`${S.streak>1?`${S.streak}번 연속으로 한 번에 맞혔어요!`:'한 번에 맞혔어요!'} 🍀 행운 상자를 받았어요.<br>다음 상자는 전설 확률이 <b style="color:#ffe08a;font-weight:normal">1% → ${legendPct()}%</b>, 레어와 에픽은 2배!`:'끝까지 풀어서 맞혔어요. 멋져요! 💪<br>틀린 문제는 내일 복습으로 다시 나와요.'}${l?`<br><span style="font-size:14px;color:#b9e8c9">${esc(l)}</span>`:''}</p><button class="btn go">🗝️ 상자 열러 가기</button></div>`;
     a.querySelector('button').onclick=()=>{show('quizOv',false);quizOn=false;Stage.toChest(S.chest);render()};setTimeout(()=>a.scrollIntoView({behavior:'smooth',block:'nearest'}),60)}});
 }
 
@@ -256,7 +256,7 @@ let sayT;function say(t){const s=$('say');s.textContent=t;s.classList.add('on');
 function dmg(txt,x,cls=''){const d=document.createElement('div');d.className='dm '+cls;d.textContent=txt;d.style.left=x+'%';d.style.top='42%';$('stBattle').appendChild(d);setTimeout(()=>d.remove(),1000)}
 function turn(){
   const box=$('battlePane');box.innerHTML='<div id="bq"></div><button class="mini" id="flee" style="display:block;margin:10px auto 0">도망가기</button>';$('flee').onclick=()=>endBattle();const me=BT;
-  askQuiz($('bq'),{retry:'✏️ 다시 풀고 반격하기',
+  askQuiz($('bq'),{retry:'✏️ 다른 문제로 반격하기',
     onWrong(){BT.combo=0;BT.heart--;Stage.bossHit(()=>{SFX.hurt();dmg('앗!',28,'bad');hud()});if(BT.heart<=0)return lose},
     async onRight(first){$('flee').style.display='none';if(first)BT.combo++;else BT.combo=0;const weak=BT.el===BT.b.weak&&eqItems().weapon,crit=BT.combo>=3;let d=power()*(weak?1.5:1)*mult()*(first?1:.6)*(.92+Math.random()*.16);d=Math.max(1,Math.round(d));
       await wait(420);if(BT!==me)return;await Stage.heroHit(BT.el,crit,()=>{BT.hp-=d;SFX.hit(crit);dmg(d+(crit?'!!':''),68,crit?'crit':'');hud()});if(BT!==me)return;if(BT.hp<=0)win();else turn()}});
